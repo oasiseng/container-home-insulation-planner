@@ -16,6 +16,9 @@ description: Maintain and extend the Home Insulation Planner static web app acro
 - Locate every calculation path in affected HTML files before editing formulas.
 - Keep units explicit in labels and formulas (R-value, square feet, dollars, years).
 - Guard against invalid numeric input using sensible defaults and input constraints.
+- Check every R-value cell against a published code source and keep the code name and edition next to it. Florida has its own table, selected by the `floridaBasis` line in `index.html`.
+- Treat table R-values as wood-frame values: a steel-framed assembly must read "Verify", except a wall that meets a listed continuous-only option.
+- Round provided R-values down, never up.
 - Preserve deterministic output formatting (currency, percent, and rounded year values).
 
 ## Keep UX and copy coherent
@@ -32,6 +35,7 @@ description: Maintain and extend the Home Insulation Planner static web app acro
 
 ## Validate before handoff
 
+- Run `node --test` and add a test for each changed requirement or status.
 - Open each changed HTML entry and confirm no JavaScript console errors.
 - Verify at least one realistic scenario end-to-end (inputs → calculation → displayed recommendation).
 - Re-check any linked navigation between version pages after edits.
