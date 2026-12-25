@@ -14,6 +14,7 @@
       --accent: #38bdf8; --accent-dim: rgba(56,189,248,0.12);
       --green: #34d399; --green-dim: rgba(52,211,153,0.12);
       --red: #f87171; --red-dim: rgba(248,113,113,0.1);
+      --amber: #fbbf24; --amber-dim: rgba(251,191,36,0.1);
       --radius: 16px; --radius-sm: 10px; --radius-xs: 6px;
       --font: 'DM Sans', -apple-system, BlinkMacSystemFont, sans-serif;
       --mono: 'JetBrains Mono', 'SF Mono', Consolas, monospace;
@@ -57,9 +58,13 @@
     .badge-pass::before { background: var(--green); }
     .badge-fail { color: var(--red); background: var(--red-dim); border: 1px solid rgba(248,113,113,0.2); }
     .badge-fail::before { background: var(--red); }
+    .badge-verify { color: var(--amber); background: var(--amber-dim); border: 1px solid rgba(251,191,36,0.2); }
+    .badge-verify::before { background: var(--amber); }
     .comp-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 14px; padding-bottom: 10px; border-bottom: 1px solid var(--border); }
     .comp-head h3 { font-size: 0.95rem; font-weight: 700; }
     .comp-head .comp-sub { font-size: 0.78rem; color: var(--text-muted); }
+    .status-note { font-size: 0.78rem; color: var(--text-dim); margin-top: 8px; }
+    .status-note:empty { display: none; }
     .visual-stage { position: relative; }
     .container-viz { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 24px; position: sticky; top: 24px; }
     .container-viz h2 { font-size: 1rem; font-weight: 700; margin-bottom: 4px; }
@@ -78,7 +83,7 @@
     .score-row { display: flex; justify-content: space-between; align-items: center; padding: 10px 14px; border-radius: var(--radius-sm); background: var(--surface-2); border: 1px solid var(--border); }
     .score-row .sr-name { font-size:0.82rem; font-weight:700; color:var(--text-dim); text-transform:uppercase; letter-spacing:0.06em; }
     .score-row .sr-value { font-family: var(--mono); font-size: 0.88rem; font-weight: 500; }
-    .sr-pass { color: var(--green); } .sr-fail { color: var(--red); } .sr-pending { color: var(--text-muted); }
+    .sr-pass { color: var(--green); } .sr-fail { color: var(--red); } .sr-verify { color: var(--amber); } .sr-pending { color: var(--text-muted); }
     .info-box { padding: 14px; border-radius: var(--radius-sm); background: var(--surface-2); border: 1px solid var(--border); margin-bottom: 14px; }
     .info-box h4 { font-size: 0.82rem; font-weight: 700; margin-bottom: 6px; }
     .info-box p { font-size: 0.82rem; color: var(--text-dim); line-height: 1.55; }
@@ -103,7 +108,7 @@
 
   <header class="site-header">
     <div class="brand">Oasis <span>Engineering</span></div>
-    <div class="tag">IECC 2021</div>
+    <div class="tag" id="code-tag">IECC 2021</div>
   </header>
 
   <section class="hero">
@@ -125,20 +130,25 @@
 
       <div class="panel"><div class="panel-body">
         <div class="comp-head"><div><h3>Floor</h3><div class="comp-sub">Underfloor assembly</div></div><span id="floor-badge" class="badge badge-fail">Not compliant</span></div>
+        <div class="field"><label for="floor-framing">Framing Through Insulation (required)</label><select id="floor-framing"><option value="">Select framing…</option><option value="wood">Wood</option><option value="steel">Steel (studs, joists, container frame)</option></select></div>
         <div class="field"><label for="floor-type">Insulation Type</label><select id="floor-type"><option value="sprayFoam">Spray Foam (R-6 / in)</option><option value="batt">Batt (R-3.5 / in)</option><option value="polyiso">Polyiso (R-6 / in)</option></select></div>
         <div class="field"><label for="floor-thickness">Thickness (inches)</label><input type="number" id="floor-thickness" min="0" step="0.1" value="0" /></div>
         <div class="stat-pair"><div class="stat"><div class="s-label">Provided</div><div class="s-value">R-<span id="floor-provided">0</span></div></div><div class="stat"><div class="s-label">Required</div><div class="s-value">R-<span id="floor-required-inline">—</span></div></div></div>
+        <div class="status-note" id="floor-status-note"></div>
       </div></div>
 
       <div class="panel"><div class="panel-body">
         <div class="comp-head"><div><h3>Ceiling</h3><div class="comp-sub">Roof / ceiling assembly</div></div><span id="ceiling-badge" class="badge badge-fail">Not compliant</span></div>
+        <div class="field"><label for="ceiling-framing">Framing Through Insulation (required)</label><select id="ceiling-framing"><option value="">Select framing…</option><option value="wood">Wood</option><option value="steel">Steel (studs, joists, container frame)</option></select></div>
         <div class="field"><label for="ceiling-type">Insulation Type</label><select id="ceiling-type"><option value="sprayFoam">Spray Foam (R-6 / in)</option><option value="batt">Batt (R-3.5 / in)</option><option value="polyiso">Polyiso (R-6 / in)</option></select></div>
         <div class="field"><label for="ceiling-thickness">Thickness (inches)</label><input type="number" id="ceiling-thickness" min="0" step="0.1" value="0" /></div>
         <div class="stat-pair"><div class="stat"><div class="s-label">Provided</div><div class="s-value">R-<span id="ceiling-provided">0</span></div></div><div class="stat"><div class="s-label">Required</div><div class="s-value">R-<span id="ceiling-required-inline">—</span></div></div></div>
+        <div class="status-note" id="ceiling-status-note"></div>
       </div></div>
 
       <div class="panel"><div class="panel-body">
-        <div class="comp-head"><div><h3>Walls</h3><div class="comp-sub">Container sidewall assembly</div></div><span id="wall-badge" class="badge badge-fail">Not compliant</span></div>
+        <div class="comp-head"><div><h3>Walls</h3><div class="comp-sub">Container sidewall assembly. 13+5 means cavity + continuous; 0+10 means continuous only.</div></div><span id="wall-badge" class="badge badge-fail">Not compliant</span></div>
+        <div class="field"><label for="wall-framing">Framing Through Insulation (required)</label><select id="wall-framing"><option value="">Select framing…</option><option value="wood">Wood</option><option value="steel">Steel (studs, joists, container frame)</option></select></div>
         <div class="field"><div class="field-legend">Configuration</div><div class="radio-row"><label><input type="radio" name="wall-config" value="cavityOnly" checked onclick="toggleWallInputs()"> Cavity Only</label><label><input type="radio" name="wall-config" value="cavityContinuous" onclick="toggleWallInputs()"> Cavity + Continuous</label></div></div>
         <div class="field"><div class="field-legend">Location</div><div class="radio-row"><label><input type="radio" name="wall-location" value="inside" checked onclick="updateWallRValue()"> Inside</label><label><input type="radio" name="wall-location" value="outside" onclick="updateWallRValue()"> Outside</label></div></div>
         <div id="wall-cavity-inputs">
@@ -146,10 +156,11 @@
           <div class="field"><label for="wall-cavity-thickness">Cavity Thickness (in)</label><input type="number" id="wall-cavity-thickness" min="0" step="0.1" value="0" /></div>
         </div>
         <div id="wall-continuous-inputs" class="hidden">
-          <div class="field"><label for="wall-continuous-type">Continuous Type</label><select id="wall-continuous-type"><option value="sprayFoam">Spray Foam (R-6 / in)</option><option value="batt">Batt (R-3.5 / in)</option><option value="polyiso">Polyiso (R-6 / in)</option></select></div>
+          <div class="field"><label for="wall-continuous-type">Continuous Type</label><select id="wall-continuous-type"><option value="sprayFoam">Spray Foam (R-6 / in)</option><option value="polyiso">Polyiso (R-6 / in)</option></select></div>
           <div class="field"><label for="wall-continuous-thickness">Continuous Thickness (in)</label><input type="number" id="wall-continuous-thickness" min="0" step="0.1" value="0" /></div>
         </div>
         <div class="stat-pair"><div class="stat"><div class="s-label">Provided</div><div class="s-value" id="wall-provided" style="font-size:0.88rem">Cav R-0 · Cont R-0</div></div><div class="stat"><div class="s-label">Required</div><div class="s-value">R-<span id="wall-required-inline">—</span></div></div></div>
+        <div class="status-note" id="wall-status-note"></div>
       </div></div>
     </div>
 
@@ -181,14 +192,14 @@
     <!-- RIGHT: SUMMARY + NOTES -->
     <div class="sidebar">
       <div class="panel">
-        <div class="panel-head"><h2>Compliance Status</h2><p>Real-time pass/fail for each assembly.</p></div>
+        <div class="panel-head"><h2>Compliance Status</h2><p>Real-time screening for each assembly.</p></div>
         <div class="panel-body">
           <div class="score-grid">
             <div class="score-row"><span class="sr-name">Floor</span><span class="sr-value sr-pending" id="score-floor">Pending</span></div>
             <div class="score-row"><span class="sr-name">Ceiling</span><span class="sr-value sr-pending" id="score-ceiling">Pending</span></div>
             <div class="score-row"><span class="sr-name">Walls</span><span class="sr-value sr-pending" id="score-walls">Pending</span></div>
           </div>
-          <div class="info-box"><h4>Selected Basis</h4><p><strong>State:</strong> <span id="summary-state">—</span><br><strong>Zone:</strong> <span id="summary-zone">—</span></p></div>
+          <div class="info-box"><h4>Selected Basis</h4><p><strong>State:</strong> <span id="summary-state">—</span><br><strong>Zone:</strong> <span id="summary-zone">—</span><br><strong>Code:</strong> <span id="summary-code">—</span></p><p id="summary-code-note"></p><p>Other states may have amended the IECC or may enforce an older edition. Confirm the adopted code with the local building department.</p></div>
           <div class="info-box"><h4>About the Example Note</h4><p>The generated note below is a sample format you can adapt for your own project documentation. Verify all values against local code requirements before use.</p></div>
         </div>
       </div>
@@ -207,7 +218,7 @@
   </div>
 
   <div class="disclaimer-bar">
-    <strong>Disclaimer:</strong> This tool provides estimates based on IECC 2021 prescriptive R-values and is not a substitute for professional advice. Requirements may vary by jurisdiction, adoption cycle, and site conditions. Verify against applicable code, local amendments, and final design documents. Oasis Engineering assumes no liability for any use of this tool.
+    <strong>Disclaimer:</strong> This tool provides estimates based on IECC 2021 prescriptive R-values (for Florida, the Florida Building Code, Energy Conservation) and is not a substitute for professional advice. Requirements may vary by jurisdiction, adoption cycle, and site conditions. Verify against applicable code, local amendments, and final design documents. Oasis Engineering assumes no liability for any use of this tool.
   </div>
 
 </div>
@@ -448,9 +459,20 @@
    ══════════════════════════════════════ */
 const states=[{name:"Alabama",code:"AL"},{name:"Alaska",code:"AK"},{name:"Arizona",code:"AZ"},{name:"Arkansas",code:"AR"},{name:"California",code:"CA"},{name:"Colorado",code:"CO"},{name:"Connecticut",code:"CT"},{name:"Delaware",code:"DE"},{name:"Florida",code:"FL"},{name:"Georgia",code:"GA"},{name:"Hawaii",code:"HI"},{name:"Idaho",code:"ID"},{name:"Illinois",code:"IL"},{name:"Indiana",code:"IN"},{name:"Iowa",code:"IA"},{name:"Kansas",code:"KS"},{name:"Kentucky",code:"KY"},{name:"Louisiana",code:"LA"},{name:"Maine",code:"ME"},{name:"Maryland",code:"MD"},{name:"Massachusetts",code:"MA"},{name:"Michigan",code:"MI"},{name:"Minnesota",code:"MN"},{name:"Mississippi",code:"MS"},{name:"Missouri",code:"MO"},{name:"Montana",code:"MT"},{name:"Nebraska",code:"NE"},{name:"Nevada",code:"NV"},{name:"New Hampshire",code:"NH"},{name:"New Jersey",code:"NJ"},{name:"New Mexico",code:"NM"},{name:"New York",code:"NY"},{name:"North Carolina",code:"NC"},{name:"North Dakota",code:"ND"},{name:"Ohio",code:"OH"},{name:"Oklahoma",code:"OK"},{name:"Oregon",code:"OR"},{name:"Pennsylvania",code:"PA"},{name:"Rhode Island",code:"RI"},{name:"South Carolina",code:"SC"},{name:"South Dakota",code:"SD"},{name:"Tennessee",code:"TN"},{name:"Texas",code:"TX"},{name:"Utah",code:"UT"},{name:"Vermont",code:"VT"},{name:"Virginia",code:"VA"},{name:"Washington",code:"WA"},{name:"West Virginia",code:"WV"},{name:"Wisconsin",code:"WI"},{name:"Wyoming",code:"WY"}];
 
-const stateClimateZones={"AL":["3A"],"AK":["7","8"],"AZ":["2B","3B","4B","5B"],"AR":["3A","4A"],"CA":["2B","3B","3C","4B","5B","6B"],"CO":["4B","5B","6B","7"],"CT":["5A"],"DE":["4A"],"FL":["1A","2A"],"GA":["2A","3A","4A"],"HI":["1A"],"ID":["5B","6B"],"IL":["4A","5A"],"IN":["4A","5A"],"IA":["5A","6A"],"KS":["4A","4B","5A"],"KY":["4A","5A"],"LA":["2A","3A"],"ME":["6A"],"MD":["4A"],"MA":["5A"],"MI":["5A","6A"],"MN":["6A","7"],"MS":["3A"],"MO":["4A","5A"],"MT":["5B","6B","7"],"NE":["5A","5B"],"NV":["3B","4B","5B"],"NH":["6A"],"NJ":["4A"],"NM":["3B","4B","5B"],"NY":["4A","5A","6A"],"NC":["3A","4A"],"ND":["6A","7"],"OH":["5A"],"OK":["3A","3B","4A"],"OR":["4C","5B","6B"],"PA":["4A","5A"],"RI":["5A"],"SC":["3A"],"SD":["5A","6A"],"TN":["3A","4A"],"TX":["2A","2B","3A","3B","4A","4B"],"UT":["3B","4B","5B","6B"],"VT":["6A"],"VA":["4A"],"WA":["4C","5B","6B"],"WV":["4A","5A"],"WI":["6A","7"],"WY":["5B","6B","7"]};
+const stateClimateZones={"AL":["2A","3A"],"AK":["5C","6A","7","8"],"AZ":["2B","3B","4B","5B"],"AR":["3A","4A"],"CA":["2B","3B","3C","4B","4C","5B","6B"],"CO":["4B","5B","6B","7"],"CT":["5A"],"DE":["4A"],"FL":["1A","2A"],"GA":["2A","3A","4A"],"HI":["1A"],"ID":["5B","6B"],"IL":["4A","5A"],"IN":["4A","5A"],"IA":["5A","6A"],"KS":["4A","4B","5A"],"KY":["4A","5A"],"LA":["2A","3A"],"ME":["6A","7"],"MD":["4A","5A"],"MA":["5A"],"MI":["5A","6A","7"],"MN":["5A","6A","7"],"MS":["2A","3A"],"MO":["3A","4A","5A"],"MT":["5B","6B","7"],"NE":["5A","5B"],"NV":["3B","4B","5B"],"NH":["5A","6A"],"NJ":["4A","5A"],"NM":["3B","4B","5B"],"NY":["4A","5A","6A"],"NC":["3A","4A","5A"],"ND":["6A","7"],"OH":["4A","5A"],"OK":["3A","3B","4A","4B"],"OR":["4C","5B","6B"],"PA":["4A","5A"],"RI":["5A"],"SC":["2A","3A"],"SD":["5A","6A"],"TN":["3A","4A"],"TX":["1A","2A","2B","3A","3B","4A","4B"],"UT":["3B","4B","5B","6B"],"VT":["6A"],"VA":["3A","4A","5A"],"WA":["4C","5B","5C","6B"],"WV":["4A","5A"],"WI":["5A","6A","7"],"WY":["5B","6B","7"]};
 
-const rValuesByZone={"1":{ceiling:"30",wall:"13",floor:"13"},"1A":{ceiling:"30",wall:"13",floor:"13"},"2":{ceiling:"38",wall:"13",floor:"13"},"2A":{ceiling:"38",wall:"13",floor:"13"},"2B":{ceiling:"38",wall:"13",floor:"13"},"3":{ceiling:"38",wall:"20 or 13+5",floor:"19"},"3A":{ceiling:"38",wall:"20 or 13+5",floor:"19"},"3B":{ceiling:"38",wall:"20 or 13+5",floor:"19"},"3C":{ceiling:"38",wall:"20 or 13+5",floor:"19"},"4":{ceiling:"60",wall:"30 or 20+5 or 13+10",floor:"19"},"4A":{ceiling:"60",wall:"30 or 20+5 or 13+10",floor:"19"},"4B":{ceiling:"60",wall:"30 or 20+5 or 13+10",floor:"19"},"4C":{ceiling:"60",wall:"30 or 20+5 or 13+10",floor:"19"},"5":{ceiling:"60",wall:"30 or 20+5 or 13+10",floor:"30"},"5A":{ceiling:"60",wall:"30 or 20+5 or 13+10",floor:"30"},"5B":{ceiling:"60",wall:"30 or 20+5 or 13+10",floor:"30"},"6":{ceiling:"60",wall:"30 or 20+5 or 13+10",floor:"30"},"6A":{ceiling:"60",wall:"30 or 20+5 or 13+10",floor:"30"},"6B":{ceiling:"60",wall:"30 or 20+5 or 13+10",floor:"30"},"7":{ceiling:"60",wall:"30 or 20+5 or 13+10",floor:"30"},"8":{ceiling:"60",wall:"30 or 20+5 or 13+10",floor:"30"}};
+// 2021 IECC Table R402.1.3, wood-frame values. "13+5" = cavity + continuous, "0+10" = continuous only. 4C (Marine 4) uses the zone 5 row.
+const rValuesByZone={"1":{ceiling:"30",wall:"13 or 0+10",floor:"13"},"1A":{ceiling:"30",wall:"13 or 0+10",floor:"13"},"2":{ceiling:"49",wall:"13 or 0+10",floor:"13"},"2A":{ceiling:"49",wall:"13 or 0+10",floor:"13"},"2B":{ceiling:"49",wall:"13 or 0+10",floor:"13"},"3":{ceiling:"49",wall:"20 or 13+5 or 0+15",floor:"19"},"3A":{ceiling:"49",wall:"20 or 13+5 or 0+15",floor:"19"},"3B":{ceiling:"49",wall:"20 or 13+5 or 0+15",floor:"19"},"3C":{ceiling:"49",wall:"20 or 13+5 or 0+15",floor:"19"},"4":{ceiling:"60",wall:"30 or 20+5 or 13+10 or 0+20",floor:"19"},"4A":{ceiling:"60",wall:"30 or 20+5 or 13+10 or 0+20",floor:"19"},"4B":{ceiling:"60",wall:"30 or 20+5 or 13+10 or 0+20",floor:"19"},"4C":{ceiling:"60",wall:"30 or 20+5 or 13+10 or 0+20",floor:"30"},"5":{ceiling:"60",wall:"30 or 20+5 or 13+10 or 0+20",floor:"30"},"5A":{ceiling:"60",wall:"30 or 20+5 or 13+10 or 0+20",floor:"30"},"5B":{ceiling:"60",wall:"30 or 20+5 or 13+10 or 0+20",floor:"30"},"5C":{ceiling:"60",wall:"30 or 20+5 or 13+10 or 0+20",floor:"30"},"6":{ceiling:"60",wall:"30 or 20+5 or 13+10 or 0+20",floor:"30"},"6A":{ceiling:"60",wall:"30 or 20+5 or 13+10 or 0+20",floor:"30"},"6B":{ceiling:"60",wall:"30 or 20+5 or 13+10 or 0+20",floor:"30"},"7":{ceiling:"60",wall:"30 or 20+5 or 13+10 or 0+20",floor:"38"},"8":{ceiling:"60",wall:"30 or 20+5 or 13+10 or 0+20",floor:"38"}};
+
+// Florida does not adopt the IECC directly. To change the values used when Florida is selected, change this one line: "FBC8", "FBC9" or "IECC2021".
+const floridaBasis = "FBC8";
+
+// wallVerify: continuous-only R-value that is not listed in that edition's table, so it reads "Verify" instead of pass or fail.
+const codeBases = {
+  IECC2021: { tag:"IECC 2021", name:"2021 International Energy Conservation Code", note:"Unamended 2021 IECC, Table R402.1.3.", values:rValuesByZone },
+  FBC8: { tag:"FBC 8th Ed. (2023)", name:"Florida Building Code, Energy Conservation, 8th Edition (2023)", note:"Florida Table R402.1.2, not the IECC table. The 9th Edition (2026) takes effect December 31, 2026: same ceiling, cavity wall and floor R-values, plus added requirements (Section R407) that this tool does not check.", values:{"1A":{ceiling:"30",wall:"13",wallVerify:"10",floor:"13"},"2A":{ceiling:"38",wall:"13",wallVerify:"10",floor:"13"}} },
+  FBC9: { tag:"FBC 9th Ed. (2026)", name:"Florida Building Code, Energy Conservation, 9th Edition (2026)", note:"Florida Table R402.1.2, not the IECC table. Section R407 additional efficiency requirements also apply and are not checked by this tool, and the added floor options with continuous insulation are not modeled.", values:{"1A":{ceiling:"30",wall:"13 or 0+10",floor:"13"},"2A":{ceiling:"38",wall:"13 or 0+10",floor:"13"}} }
+};
 
 const insulationRValues = { sprayFoam: 6, batt: 3.5, polyiso: 6 };
 const insPatternMap = { sprayFoam:'url(#hatch-sprayFoam)', batt:'url(#hatch-batt)', polyiso:'url(#hatch-polyiso)' };
@@ -468,9 +490,12 @@ function updateClimateZones() {
   displayRequiredRValues(); updateSummaryContext(); updateExampleNote();
 }
 
+function getCodeBasis() { return codeBases[stateSelect.value==='FL' ? floridaBasis : 'IECC2021']; }
+function getRequirements() { return getCodeBasis().values[document.getElementById('climateZone').value]; }
+
 function displayRequiredRValues() {
   const cz = document.getElementById('climateZone').value;
-  const rv = rValuesByZone[cz];
+  const rv = getRequirements();
   if (rv) {
     document.getElementById('req-ceiling').textContent=rv.ceiling;
     document.getElementById('req-walls').textContent=rv.wall;
@@ -513,12 +538,11 @@ function updateFloorRValue() {
   const G = window._geo;
   const type = document.getElementById('floor-type').value;
   const th = parseFloat(document.getElementById('floor-thickness').value)||0;
-  const Rp = (insulationRValues[type]*th).toFixed(1);
+  const Rp = formatR(insulationRValues[type]*th);
   document.getElementById('floor-provided').textContent = Rp;
-  const cz = document.getElementById('climateZone').value;
-  const rv = rValuesByZone[cz];
-  let meets = rv ? parseFloat(Rp)>=parseFloat(rv.floor) : false;
-  setBadgeState('floor-badge', meets); setScoreState('score-floor', cz, meets);
+  const rv = getRequirements();
+  const meets = rv ? parseFloat(Rp)>=parseFloat(rv.floor) : false;
+  setStatus('floor', 'floor-badge', 'score-floor', rv, getStatus(meets, document.getElementById('floor-framing').value));
   const px = Math.min(th*14, 110);
   setIns('viz-floor-ins', px, G.intBot-px, insPatternMap[type], th>0);
   setAnno('anno-floor','anno-floor-text', th>0?`R-${Rp} ${insNameMap[type]}`:'', th>0);
@@ -530,12 +554,11 @@ function updateCeilingRValue() {
   const G = window._geo;
   const type = document.getElementById('ceiling-type').value;
   const th = parseFloat(document.getElementById('ceiling-thickness').value)||0;
-  const Rp = (insulationRValues[type]*th).toFixed(1);
+  const Rp = formatR(insulationRValues[type]*th);
   document.getElementById('ceiling-provided').textContent = Rp;
-  const cz = document.getElementById('climateZone').value;
-  const rv = rValuesByZone[cz];
-  let meets = rv ? parseFloat(Rp)>=parseFloat(rv.ceiling) : false;
-  setBadgeState('ceiling-badge', meets); setScoreState('score-ceiling', cz, meets);
+  const rv = getRequirements();
+  const meets = rv ? parseFloat(Rp)>=parseFloat(rv.ceiling) : false;
+  setStatus('ceiling', 'ceiling-badge', 'score-ceiling', rv, getStatus(meets, document.getElementById('ceiling-framing').value));
   const px = Math.min(th*14, 110);
   setIns('viz-ceiling-ins', px, G.intTop, insPatternMap[type], th>0);
   setAnno('anno-ceiling','anno-ceiling-text', th>0?`R-${Rp} ${insNameMap[type]}`:'', th>0);
@@ -554,20 +577,18 @@ function updateWallRValue() {
   const loc = document.querySelector('input[name="wall-location"]:checked').value;
   const cavType = document.getElementById('wall-cavity-type').value;
   const cavTh = parseFloat(document.getElementById('wall-cavity-thickness').value)||0;
-  const R_cav = (insulationRValues[cavType]*cavTh).toFixed(1);
+  const R_cav = formatR(insulationRValues[cavType]*cavTh);
   let contType = document.getElementById('wall-continuous-type').value;
   let contTh=0, R_cont='0.0';
-  if (cfg==='cavityContinuous') { contTh=parseFloat(document.getElementById('wall-continuous-thickness').value)||0; R_cont=(insulationRValues[contType]*contTh).toFixed(1); }
+  if (cfg==='cavityContinuous') { contTh=parseFloat(document.getElementById('wall-continuous-thickness').value)||0; R_cont=formatR((insulationRValues[contType]||0)*contTh); }
   document.getElementById('wall-provided').textContent = `Cav R-${R_cav} · Cont R-${R_cont}`;
-  const cz = document.getElementById('climateZone').value;
-  const rv = rValuesByZone[cz];
-  let meets = rv ? meetsWallRequirement(rv.wall, parseFloat(R_cav), parseFloat(R_cont)) : false;
-  setBadgeState('wall-badge', meets); setScoreState('score-walls', cz, meets);
+  const rv = getRequirements();
+  setStatus('wall', 'wall-badge', 'score-walls', rv, rv ? getWallStatus(rv, parseFloat(R_cav), parseFloat(R_cont), document.getElementById('wall-framing').value) : 'fail');
 
   const cavPx = Math.min(cavTh*14, 70);
   const contPx = cfg==='cavityContinuous' ? Math.min(contTh*14, 60) : 0;
   const totalPx = cavPx + contPx;
-  const fill = insPatternMap[cavType];
+  const fill = insPatternMap[cavTh>0 ? cavType : contType];
   const has = totalPx > 0;
 
   if (loc==='inside') {
@@ -583,9 +604,10 @@ function updateWallRValue() {
     setInsW('viz-rwall-inside', 0, G.rwInner, fill, false);
   }
 
-  let annoText = '';
-  if (cavTh>0) { annoText = `R-${R_cav} ${insNameMap[cavType]}`; if (cfg==='cavityContinuous'&&contTh>0) annoText += ` + R-${R_cont} CONT.`; }
-  setAnno('anno-wall','anno-wall-text', annoText, cavTh>0);
+  const anno = [];
+  if (cavTh>0) anno.push(`R-${R_cav} ${insNameMap[cavType]}`);
+  if (contTh>0) anno.push(`R-${R_cont} CONT.`);
+  setAnno('anno-wall','anno-wall-text', anno.join(' + '), has);
   updateExampleNote();
 }
 
@@ -593,24 +615,53 @@ function meetsWallRequirement(rs, Rc, Rco) {
   for (let o of rs.split(' or ')) { if (o.includes('+')) { const [a,b]=o.split('+').map(Number); if(Rc>=a&&Rco>=b)return true; } else { if(Rc>=parseFloat(o))return true; } } return false;
 }
 
+/* ══ STATUS ══ */
+// The table values are for wood framing. Steel framing bypasses the insulation, so meeting a wood-frame value is reported as "Verify".
+const statusText = {
+  pass:    { badge:'Compliant',      cls:'pass',   score:'Pass',           why:'' },
+  fail:    { badge:'Not compliant',  cls:'fail',   score:'Fail',           why:'' },
+  framing: { badge:'Select framing', cls:'verify', score:'Select framing', why:'Meets the wood-frame R-value. Select the framing to get a status.' },
+  steel:   { badge:'Verify',         cls:'verify', score:'Verify',         why:'Meets the wood-frame R-value only. Steel framing needs the code\'s steel-frame provisions or a U-factor calculation.' },
+  option:  { badge:'Verify',         cls:'verify', score:'Verify',         why:'Continuous-only wall insulation is not listed in this edition\'s wood-frame table. Verify by U-factor or the steel-frame provisions.' }
+};
+const currentStatus = { floor:'fail', ceiling:'fail', wall:'fail' };
+function getStatus(meets, framing) { return !meets ? 'fail' : framing==='wood' ? 'pass' : framing==='steel' ? 'steel' : 'framing'; }
+function getWallStatus(rv, Rc, Rco, framing) {
+  const contOnly = rv.wall.split(' or ').some(o => o.startsWith('0+') && Rco>=parseFloat(o.slice(2)));
+  if (contOnly) return framing ? 'pass' : 'framing';
+  const meets = meetsWallRequirement(rv.wall, Rc, Rco);
+  if (!meets && rv.wallVerify && Rco>=parseFloat(rv.wallVerify)) return framing ? 'option' : 'framing';
+  return getStatus(meets, framing);
+}
+function setStatus(key, badgeId, scoreId, rv, status) {
+  currentStatus[key] = status;
+  const t=statusText[status], b=document.getElementById(badgeId), e=document.getElementById(scoreId);
+  b.textContent=t.badge; b.className=`badge badge-${t.cls}`;
+  e.textContent=rv?t.score:'Pending'; e.className=`sr-value sr-${rv?t.cls:'pending'}`;
+  document.getElementById(key+'-status-note').textContent=t.why;
+}
+
 /* ══ HELPERS ══ */
-function setBadgeState(id, pass) { const e=document.getElementById(id); e.textContent=pass?'Compliant':'Not compliant'; e.className=`badge ${pass?'badge-pass':'badge-fail'}`; }
-function setScoreState(id, cz, pass) { const e=document.getElementById(id); if(!cz){e.textContent='Pending';e.className='sr-value sr-pending';} else if(pass){e.textContent='Pass';e.className='sr-value sr-pass';} else{e.textContent='Fail';e.className='sr-value sr-fail';} }
+// Provided R is rounded down to 0.1 so a value just under the requirement never displays, or passes, as meeting it.
+function formatR(v) { return (Math.floor(v*10+1e-6)/10).toFixed(1); }
 function getSelectedStateName() { const s=states.find(st=>st.code===stateSelect.value); return s?s.name:'—'; }
-function updateSummaryContext() { document.getElementById('summary-state').textContent=getSelectedStateName(); document.getElementById('summary-zone').textContent=document.getElementById('climateZone').value||'—'; }
-function formatThickness(v) { return `${v.toFixed(1)} INCHES`; }
+function updateSummaryContext() { document.getElementById('summary-state').textContent=getSelectedStateName(); document.getElementById('summary-zone').textContent=document.getElementById('climateZone').value||'—'; const basis=getCodeBasis(), picked=!!stateSelect.value; document.getElementById('code-tag').textContent=basis.tag; document.getElementById('summary-code').textContent=picked?basis.name:'—'; document.getElementById('summary-code-note').textContent=picked?basis.note:''; }
+function formatThickness(v) { const t=Math.floor(v*100+1e-6)/100; return `${t.toFixed(Number.isInteger(t*10)?1:2)} INCHES`; }
 
 /* ══ EXAMPLE NOTE ══ */
 function updateExampleNote() {
-  const zone=document.getElementById('climateZone').value, stateName=getSelectedStateName(), rv=rValuesByZone[zone], output=document.getElementById('example-note-output');
+  const zone=document.getElementById('climateZone').value, stateName=getSelectedStateName(), rv=getRequirements(), output=document.getElementById('example-note-output');
   const cfg=document.querySelector('input[name="wall-config"]:checked').value, loc=document.querySelector('input[name="wall-location"]:checked').value;
   const floorType=document.getElementById('floor-type').selectedOptions[0].textContent, floorTh=parseFloat(document.getElementById('floor-thickness').value)||0, floorR=document.getElementById('floor-provided').textContent;
   const ceilType=document.getElementById('ceiling-type').selectedOptions[0].textContent, ceilTh=parseFloat(document.getElementById('ceiling-thickness').value)||0, ceilR=document.getElementById('ceiling-provided').textContent;
   const wCavType=document.getElementById('wall-cavity-type').selectedOptions[0].textContent, wCavTh=parseFloat(document.getElementById('wall-cavity-thickness').value)||0;
   const wContType=document.getElementById('wall-continuous-type').selectedOptions[0].textContent, wContTh=parseFloat(document.getElementById('wall-continuous-thickness').value)||0;
   if (!rv||!zone) { output.value=`INSULATION NOTES (EXAMPLE FORMAT):\n\nA. SELECT A STATE AND CLIMATE ZONE TO GENERATE PROJECT-SPECIFIC VALUES.\n\nB. R-800 COMBUSTIBLE INSULATION SHALL BE SEPARATED A MINIMUM OF 3 INCHES FROM RECESSED LIGHTING FIXTURES, FAN MOTORS, AND OTHER HEAT-PRODUCING DEVICES UNLESS THE DEVICE IS LISTED FOR LESSER CLEARANCES.\n\nNOTE: THIS IS A SAMPLE NOTE FORMAT. VERIFY ALL VALUES AGAINST LOCAL CODE REQUIREMENTS BEFORE USE IN PROJECT DOCUMENTATION.`; return; }
-  const wallText = cfg==='cavityContinuous' ? `${loc.toUpperCase()} WALL INSULATION PROVIDED AS CAVITY INSULATION (${wCavType}, ${formatThickness(wCavTh)}) PLUS CONTINUOUS INSULATION (${wContType}, ${formatThickness(wContTh)}).` : `${loc.toUpperCase()} WALL INSULATION PROVIDED AS CAVITY INSULATION ONLY (${wCavType}, ${formatThickness(wCavTh)}).`;
-  output.value=`INSULATION NOTES (EXAMPLE FORMAT):\n\nA. 2021 INTERNATIONAL ENERGY CONSERVATION CODE REQUIREMENTS FOR LOW-RISE RESIDENTIAL: SEE CURRENT ENERGY CODE SPECIFICATIONS. BASIC BUILDING ENVELOPE COMPLIANCE PATH: ROOF/ATTIC R-${rv.ceiling}; JOIST VAULTS R-${rv.ceiling}; WALLS R-${rv.wall}; FLOOR R-${rv.floor}; WINDOWS U-VALUE .35. WATER SERVICE PIPE IN UNCONDITIONED AREA R-3.\n\nB. PROJECT BASIS: ${stateName.toUpperCase()}, CLIMATE ZONE ${zone}. FLOOR INSULATION PROVIDED AS ${floorType.toUpperCase()} AT ${formatThickness(floorTh)} FOR APPROX. R-${floorR}. CEILING INSULATION PROVIDED AS ${ceilType.toUpperCase()} AT ${formatThickness(ceilTh)} FOR APPROX. R-${ceilR}. ${wallText}\n\nC. THIS IS AN EXAMPLE NOTE FORMAT. VERIFY FINAL INSULATION MATERIALS, THICKNESSES, AND INSTALLATION METHODS WITH APPROVED ARCHITECTURAL / ENERGY DOCUMENTS AND APPLICABLE LOCAL CODE AMENDMENTS PRIOR TO CONSTRUCTION.\n\nD. R-800 COMBUSTIBLE INSULATION SHALL BE SEPARATED A MINIMUM OF 3 INCHES FROM RECESSED LIGHTING FIXTURES, FAN MOTORS, AND OTHER HEAT-PRODUCING DEVICES UNLESS THE DEVICE IS LISTED FOR LESSER CLEARANCES.`;
+  const framingOf = k => { const v=document.getElementById(k+'-framing').value; return v?`${v.toUpperCase()} FRAMING`:'FRAMING NOT SELECTED'; };
+  const statusOf = k => `${k.toUpperCase()}: ${statusText[currentStatus[k]].badge.toUpperCase()} (${framingOf(k)}).${statusText[currentStatus[k]].why?' '+statusText[currentStatus[k]].why.toUpperCase():''}`;
+  const wallR = document.getElementById('wall-provided').textContent.toUpperCase();
+  const wallText = cfg==='cavityContinuous' ? `${loc.toUpperCase()} WALL INSULATION PROVIDED AS CAVITY INSULATION (${wCavType}, ${formatThickness(wCavTh)}) PLUS CONTINUOUS INSULATION (${wContType}, ${formatThickness(wContTh)}), ${wallR}.` : `${loc.toUpperCase()} WALL INSULATION PROVIDED AS CAVITY INSULATION ONLY (${wCavType}, ${formatThickness(wCavTh)}), ${wallR}.`;
+  output.value=`INSULATION NOTES (EXAMPLE FORMAT):\n\nA. ${getCodeBasis().name.toUpperCase()} REQUIREMENTS FOR LOW-RISE RESIDENTIAL: SEE CURRENT ENERGY CODE SPECIFICATIONS. BASIC BUILDING ENVELOPE COMPLIANCE PATH: ROOF/ATTIC R-${rv.ceiling}; JOIST VAULTS R-${rv.ceiling}; WALLS R-${rv.wall}; FLOOR R-${rv.floor}. WINDOWS ARE NOT CHECKED BY THIS TOOL. WATER SERVICE PIPE IN UNCONDITIONED AREA R-3.\n\nB. PROJECT BASIS: ${stateName.toUpperCase()}, CLIMATE ZONE ${zone}. FLOOR INSULATION PROVIDED AS ${floorType.toUpperCase()} AT ${formatThickness(floorTh)} FOR APPROX. R-${floorR}. CEILING INSULATION PROVIDED AS ${ceilType.toUpperCase()} AT ${formatThickness(ceilTh)} FOR APPROX. R-${ceilR}. ${wallText}\n\nC. SCREENING STATUS (NOMINAL R-VALUES, NOT A CODE APPROVAL): ${statusOf('floor')} ${statusOf('ceiling')} ${statusOf('wall')}\n\nD. THIS IS AN EXAMPLE NOTE FORMAT. VERIFY FINAL INSULATION MATERIALS, THICKNESSES, AND INSTALLATION METHODS WITH APPROVED ARCHITECTURAL / ENERGY DOCUMENTS AND APPLICABLE LOCAL CODE AMENDMENTS PRIOR TO CONSTRUCTION.\n\nE. R-800 COMBUSTIBLE INSULATION SHALL BE SEPARATED A MINIMUM OF 3 INCHES FROM RECESSED LIGHTING FIXTURES, FAN MOTORS, AND OTHER HEAT-PRODUCING DEVICES UNLESS THE DEVICE IS LISTED FOR LESSER CLEARANCES.`;
 }
 
 /* ══ COPY/SELECT ══ */
@@ -619,6 +670,9 @@ async function copyExampleNote() { const t=document.getElementById('example-note
 function setCopyStatus(m) { const e=document.getElementById('copy-status'); e.textContent=m; setTimeout(()=>{e.textContent='Updates live with your selections.';}, 3000); }
 
 /* ══ EVENTS ══ */
+document.getElementById('floor-framing').addEventListener('change', updateFloorRValue);
+document.getElementById('ceiling-framing').addEventListener('change', updateCeilingRValue);
+document.getElementById('wall-framing').addEventListener('change', updateWallRValue);
 document.getElementById('floor-type').addEventListener('change', updateFloorRValue);
 document.getElementById('floor-thickness').addEventListener('input', updateFloorRValue);
 document.getElementById('ceiling-type').addEventListener('change', updateCeilingRValue);
